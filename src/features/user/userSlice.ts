@@ -1,5 +1,5 @@
 import {createSlice} from "@reduxjs/toolkit";
-import {registerUser} from "../api/accountApi.ts";
+import {fetchUser, registerUser} from "../api/accountApi.ts";
 import type {UserProfile} from "../../utils/types.d..ts";
 
 
@@ -10,6 +10,7 @@ const userSlice = createSlice({
     extraReducers: builder => {
         builder
             .addCase(registerUser.fulfilled, (_state, action) => action.payload)
+            .addCase(fetchUser.fulfilled, (_state, action) => action.payload)
     }
 })
 

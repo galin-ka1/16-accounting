@@ -1,62 +1,57 @@
-import { useState } from 'react';
-import { useAppDispatch } from "../../app/hooks.ts";
-import { registerUser } from "../../features/api/accountApi.ts";
+import {useState} from "react";
+import {useAppDispatch} from "../../app/hooks.ts";
+import {registerUser} from "../../features/api/accountApi.ts";
 
 const SignUp = () => {
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
     const [login, setLogin] = useState('');
     const [password, setPassword] = useState('');
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
     const dispatch = useAppDispatch();
 
-    const handleClickSignIn = () => {
-        dispatch(registerUser({
-            firstName,
-            lastName,
-            login,
-            password
-        }));
-    };
+    const handleClickSignUp = () => {
+        dispatch(registerUser({login, password, firstName, lastName}))
+    }
+
+    const handleClickClear = () => {
+        setPassword("");
+        setLogin("");
+        setFirstName('');
+        setLastName('');
+    }
 
     return (
         <div>
-            <label>
-                First Name:
+            <label>Login:
                 <input
-                    type="text"
-                    onChange={e => setFirstName(e.target.value)}
-                    value={firstName}
-                />
-            </label>
-
-            <label>
-                Last Name:
-                <input
-                    type="text"
-                    onChange={e => setLastName(e.target.value)}
-                    value={lastName}
-                />
-            </label>
-
-            <label>
-                Login:
-                <input
-                    type="text"
+                    type={'text'}
                     onChange={e => setLogin(e.target.value)}
                     value={login}
                 />
             </label>
-
-            <label>
-                Password:
+            <label>Password:
                 <input
-                    type="password"
+                    type={'password'}
                     onChange={e => setPassword(e.target.value)}
                     value={password}
                 />
             </label>
-
-            <button onClick={handleClickSignIn}>Sign Up</button>
+            <label>FirstName:
+                <input
+                    type={'text'}
+                    onChange={e => setFirstName(e.target.value)}
+                    value={firstName}
+                />
+            </label>
+            <label>LastName:
+                <input
+                    type={'text'}
+                    onChange={e => setLastName(e.target.value)}
+                    value={lastName}
+                />
+            </label>
+            <button onClick={handleClickSignUp}>Sign Up</button>
+            <button onClick={handleClickClear}>Clear</button>
         </div>
     );
 };

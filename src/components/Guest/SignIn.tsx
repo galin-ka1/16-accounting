@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { useAppDispatch } from "../../app/hooks.ts";
-import { userProfile } from "../../features/api/accountApi.ts";
+import {useState} from "react";
+import {useAppDispatch} from "../../app/hooks.ts";
+import {fetchUser} from "../../features/api/accountApi.ts";
+import {createToken} from "../../utils/constants.ts";
 
 const SignIn = () => {
     const [login, setLogin] = useState('');
@@ -8,31 +9,26 @@ const SignIn = () => {
     const dispatch = useAppDispatch();
 
     const handleClickSignIn = () => {
-        dispatch(userProfile({
-            login,
-            password
-        }));
-    };
+        dispatch(fetchUser(createToken(login, password)));
+    }
 
     const handleClickClear = () => {
-        setLogin('');
-        setPassword('');
-    };
+        setPassword("");
+        setLogin("");
+    }
 
     return (
         <div>
-            <label>
-                Login:
+            <label>Login:
                 <input
-                    type="text"
+                    type={'text'}
                     onChange={e => setLogin(e.target.value)}
                     value={login}
                 />
             </label>
-            <label>
-                Password:
+            <label>Password:
                 <input
-                    type="password"
+                    type={'password'}
                     onChange={e => setPassword(e.target.value)}
                     value={password}
                 />
