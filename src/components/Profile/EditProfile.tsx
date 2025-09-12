@@ -1,58 +1,39 @@
-import { useState } from "react";
-import { useAppDispatch, useAppSelector } from "../../app/hooks.ts";
-import { editProfile } from "../../features/api/accountApi.ts";
+import {useState} from "react";
+import {useAppDispatch} from "../../app/hooks.ts";
+import {updateUser} from "../../features/api/accountApi.ts";
 
 interface EditProfileProps {
-    close: () => void;
+    close: () => void
 }
 
-const EditProfile = ({ close }: EditProfileProps) => {
-    const [firstName, setFirstName] = useState(user?.firstName || '');
-    const [lastName, setLastName] = useState(user?.lastName || '');
+const EditProfile = ({close}: EditProfileProps) => {
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
     const dispatch = useAppDispatch();
 
-    const { user, token } = useAppSelector(state => state.token);
-
-    const handleClickSaveAndClose = () => {
-        if (!user?.login || !token) return;
-
-        dispatch(editProfile({
-            user: {
-                ...user,
-                firstName,
-                lastName
-            },
-            token
-        }));
-
+    const handleClickSave = () => {
+        dispatch(updateUser({firstName, lastName}));
         close();
-    };
-
+    }
     const handleClickClear = () => {
-        setFirstName('');
-        setLastName('');
-    };
-
-    const handleClickClose = () => {
-        close();
-    };
+        setLastName("");
+        setFirstName("");
+    }
 
     return (
         <div>
-            <label>FirstName:</label>
-            <input
-                type="text"
-                onChange={event => setFirstName(event.target.value)}
-                value={firstName}
-            />
-            <label>LastName:</label>
-            <input
-                type="text"
-                onChange={event => setLastName(event.target.value)}
-                value={lastName}
-            />
-            <button onClick={handleClickSaveAndClose}>Save and Close</button>
-            <button onClick={handleClickClose}>Close without Save</button>
+            <label>FirstName:
+                <input type={'text'}
+                       onChange={e => setFirstName(e.target.value)}
+                       value={firstName}/>
+            </label>
+            <label>LastName:
+                <input type={'text'}
+                       onChange={e => setLastName(e.target.value)}
+                       value={lastName}/>
+            </label>
+            <button onClick={handleClickSave}>Save and Close</button>
+            <button onClick={close}>Close without Save</button>
             <button onClick={handleClickClear}>Clear</button>
         </div>
     );
