@@ -5,6 +5,7 @@ import {useAppSelector} from "./app/hooks.ts";
 import Profile from "./components/Profile";
 
 
+
 const App = () => {
     const token = useAppSelector(state => state.token);
 
@@ -22,6 +23,7 @@ const App = () => {
                     !token ? <Navigate to="/" /> : <Profile />
                 }
             />
+
         </Routes>
     );
 }

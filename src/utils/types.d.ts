@@ -1,9 +1,12 @@
+import Bank from "../components/Bank";
+
 export enum UpdateMode {
-    DEFAULT, EDIT_PROFILE, CHANGE_PASSWORD
+    DEFAULT, EDIT_PROFILE, CHANGE_PASSWORD, BANK
 }
 
 
 export interface UserData {
+    login: any;
     firstName: string,
     lastName: string
 }
@@ -24,5 +27,3 @@ export interface ChangePasswordParams {
     token: string;
 }
 
-export class changePasswordParams {
-}

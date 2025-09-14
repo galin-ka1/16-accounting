@@ -1,0 +1,17 @@
+import {useAppSelector} from "../../app/hooks.ts";
+
+
+const Balance = () => {
+    const balance = useAppSelector(state => state.balance);
+    const quote = useAppSelector(state => state.quote);
+
+    return (
+        <div>
+            <h1>Iron Bank of Braavos</h1>
+            <h3>{quote}</h3>
+            <h2>Balance = {balance}</h2>
+        </div>
+    );
+};
+
+export default Balance;

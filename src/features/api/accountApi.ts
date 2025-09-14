@@ -1,94 +1,110 @@
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import type { UserData, UserRegister } from '../../utils/types';
+import { base_url, createToken } from '../../utils/constants';
+import type { RootState } from '../../app/store';
 import {createAsyncThunk} from "@reduxjs/toolkit";
-import type {UserData, UserRegister} from "../../utils/types";
-import {base_url, createToken} from "../../utils/constants.ts";
-import type {RootState} from "../../app/store.ts";
 
 
-export const registerUser = createAsyncThunk(
-    'user/register',
-    async (user: UserRegister) => {
-        const response = await fetch(`${base_url}/account/user`,
-            {
+export const accountApi = createApi({
+    reducerPath: 'accountApi',
+    baseQuery: fetchBaseQuery({
+        baseUrl: base_url,
+        prepareHeaders: (headers, { getState }) => {
+            const state = getState() as RootState;
+            const token = state.token;
+            if (token) {
+                headers.set('Authorization', token);
+            }
+            return headers;
+        }
+    }),
+    endpoints: (builder) => ({
+        // Регистрация пользователя
+        registerUser: builder.mutation<{ user: UserData; token: string }, UserRegister>({
+            query: (user) => ({
+                url: `/account/user`,
                 method: 'POST',
+                body: user,
                 headers: {
                     'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(user)
-            })
-        if (response.status === 409) {
-            throw new Error(`User ${user.login} already exists`);
-        }
-        if (!response.ok) {
-            throw new Error(`Something went wrong: ${response.statusText}`);
-        }
-        const data = await response.json();
-        const token = createToken(user.login, user.password);
-        return {user: data, token};
-    }
-)
-
-export const fetchUser = createAsyncThunk(
-    'user/fetch',
-    async (token: string) => {
-        const response = await fetch(`${base_url}/account/login`,
-            {
-                method: 'POST',
-                headers: {
-                    'Authorization': token
                 }
-            })
-        //TODO
-        if (response.status === 401) {
-            throw new Error(`login or password is incorrect`);
-        }
-        if (!response.ok) {
-            throw new Error(`Something went wrong: ${response.statusText}`);
-        }
-        const data = await response.json();
-        return {user: data, token};
-    }
-)
+            }),
+            transformResponse: (response: UserData, _meta, arg) => {
+                const token = createToken(arg.login, arg.password);
+                return { user: response, token };
+            }
+        }),
 
-export const updateUser = createAsyncThunk<UserData, UserData, { state: RootState }>(
-    'user/update',
-    async (user, {getState}) => {
-        const response = await fetch(`${base_url}/account/user/${getState().user.login}`,
-            {
-                method: 'PATCH',
+        // Авторизация (логин)
+        fetchUser: builder.mutation<{ user: UserData; token: string }, string>({
+            query: (token) => ({
+                url: `/account/login`,
+                method: 'POST',
                 headers: {
-                    'Authorization': getState().token,
+                    Authorization: token
+                }
+            }),
+            transformResponse: (response: UserData, _meta, token) => {
+                return { user: response, token };
+            }
+        }),
+
+        // Обновление пользователя
+        updateUser: builder.mutation<UserData, UserData>({
+            query: (user) => ({
+                url: `/account/user/${user.login}`,
+                method: 'PATCH',
+                body: user,
+                headers: {
                     'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(user)
-            })
-        if (response.status === 401) {
-            throw new Error(`login or password is incorrect`);
-        }
-        if (!response.ok) {
-            throw new Error(`Something went wrong: ${response.statusText}`);
-        }
-        const {firstName, lastName} = await response.json();
-        return {firstName, lastName};
-    }
-)
-        export const changePassword = createAsyncThunk<string, {oldPassword:string, newPassword:string}>(
-            'password/change',
-            async ({oldPassword, newPassword},{getState}) => {
-                const response = await fetch(`${base_url}/account/password`, {
+                }
+            }),
+            transformResponse: (response: { firstName: string; lastName: string }) => {
+                return {
+                    firstName: response.firstName,
+                    lastName: response.lastName
+                } as UserData;
+            }
+        }),
+
+        // Смена пароля
+        changePassword: builder.mutation<{ token: string }, { oldPassword: string; newPassword: string }>({
+            async queryFn({ oldPassword, newPassword }, _queryApi, _extraOptions, baseQuery) {
+                const state = _queryApi.getState() as RootState;
+                const login = state.user.login;
+                const oldToken = createToken(login, oldPassword);
+
+                const result = await baseQuery({
+                    url: `/account/password`,
                     method: 'PATCH',
                     headers: {
-                        'Authorization': createToken(getState().user.login, oldPassword),
-                        'X-Password': '1234',
-                    },
+                        Authorization: oldToken,
+                        'X-Password': '1234'
+                    }
                 });
 
-                if (!response.ok) {
-                    throw new Error(`Something went wrong: ${response.statusText}`);
+                if (result.error) {
+                    return { error: result.error };
                 }
 
-
-                return createToken(getState().user.login, newPassword);
+                const newToken = createToken(login, newPassword);
+                return { data: { token: newToken } };
             }
-        );
+        })
+    })
+});
+export const {
+    useRegisterUserMutation,
+    useFetchUserMutation,
+    useUpdateUserMutation,
+    useChangePasswordMutation
+} = accountApi;
 
-
+export const fetchQuote = createAsyncThunk(
+    'quote/fetch',
+    async () => {
+        const response = await fetch('https://api.gameofthronesquotes.xyz/v1/random')
+        const data = await response.json()
+        return data.sentence
+    }
+)
